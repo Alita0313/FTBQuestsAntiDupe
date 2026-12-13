@@ -1,0 +1,11 @@
+ftbqantidupe.message.already_claimed=This quest reward is already bound to your account and cannot be claimed again!
+
+# /ftbqclear admin debug command feedback
+ftbqantidupe.command.ftbqclear.usage=/ftbqclear <player> [lockKey or hex ID]
+ftbqantidupe.command.no_records=Player %s has no permanent claim records.
+ftbqantidupe.command.cleared_all=Cleared all %2$d permanent claim records of player %1$s!
+ftbqantidupe.command.key_not_found=Lock key not found: %s (use Tab completion to list this player's locked keys)
+ftbqantidupe.command.cleared_key=Removed claim lock of player %s:
+
+# Reward icon hover tooltip (client-side rendering)
+ftbqantidupe.tooltip.already_claimed_line1=✖ You have already claimed this reward!

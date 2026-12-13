@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "package": "com.server.ftbqantidupe.mixin",
+  "refmap": "mixins.ftbqantidupe.refmap.json",
+  "target": "@env(DEFAULT)",
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [
+    "MixinMessageClaimAllRewards",
+    "MixinQuestData",
+    "MixinQuestObjectBase",
+    "MixinServerQuestData"
+  ],
+  "client": [
+    "client.MixinClientQuestFile",
+    "client.MixinRewardTooltip"
+  ]
+}

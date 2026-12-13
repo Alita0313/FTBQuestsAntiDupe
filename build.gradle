@@ -1,0 +1,162 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        // 阿里云镜像 Maven Central（BMCLAPI 镜像已失效，官方 forge maven 直连可用）
+        maven { url = 'https://maven.aliyun.com/repository/public' }
+        mavenCentral()
+    }
+    dependencies {
+        // 固定为本地已缓存版本，避免动态版本 3.+ 每次联网检查最新版导致超时
+        classpath 'net.minecraftforge.gradle:ForgeGradle:3.0.195'
+    }
+}
+        
+apply plugin: 'net.minecraftforge.gradle'
+// Only edit below this line, the above code adds and enables the necessary things for Forge to be setup.
+apply plugin: 'eclipse'
+apply plugin: 'maven-publish'
+
+version = '1.2.4'
+group = 'com.server.ftbqantidupe' // http://maven.apache.org/guides/mini/guide-naming-conventions.html
+archivesBaseName = 'FTBQAntiDupe'
+
+sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = '1.8' // Need this here so eclipse task generates correctly.
+
+// 源码为 UTF-8，强制编译编码，避免中文注释/字符串常量在 Windows 默认 GBK 下被替换为乱码
+compileJava.options.encoding = 'UTF-8'
+
+repositories {
+    // 阿里云镜像 Maven Central，加速依赖解析
+    maven { url = 'https://maven.aliyun.com/repository/public' }
+    mavenCentral()
+    // libs/ 目录下的本地 jar（供 fg.deobf 开发运行时依赖解析）
+    flatDir { dir 'libs' }
+}
+
+minecraft {
+    // The mappings can be changed at any time, and must be in the following format.
+    // snapshot_YYYYMMDD   Snapshot are built nightly.
+    // stable_#            Stables are built at the discretion of the MCP team.
+    // Use non-default mappings at your own risk. they may not always work.
+    // Simply re-run your setup task after changing the mappings to update your workspace.
+    //mappings channel: 'snapshot', version: '20171003-1.12'
+    mappings channel: 'snapshot', version: '20171003-1.12'
+    // makeObfSourceJar = false // an Srg named sources jar is made by default. uncomment this to disable.
+    
+    // accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+
+    // Default run configurations.
+    // These can be tweaked, removed, or duplicated as needed.
+    runs {
+        client {
+            workingDirectory project.file('run')
+
+            // Recommended logging data for a userdev environment
+            property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
+
+            // Recommended logging level for the console
+            property 'forge.logging.console.level', 'debug'
+
+            // 开发环境 classpath 上的 coremod 不会自动加载，需显式声明 MixinBooter 的核心插件
+            property 'fml.coreMods.load', 'zone.rong.mixinbooter.MixinBooterPlugin'
+            // 临时诊断：打印每个类的实际加载器，排查 Side 双重加载
+            property 'legacy.debugClassLoading', 'true'
+        }
+
+        server {
+
+            // Recommended logging data for a userdev environment
+            property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
+
+            // Recommended logging level for the console
+            property 'forge.logging.console.level', 'debug'
+
+            // 开发环境 classpath 上的 coremod 不会自动加载，需显式声明 MixinBooter 的核心插件
+            property 'fml.coreMods.load', 'zone.rong.mixinbooter.MixinBooterPlugin'
+        }
+    }
+}
+
+dependencies {
+    // Specify the version of Minecraft to use, If this is any group other then 'net.minecraft' it is assumed
+    // that the dep is a ForgeGradle 'patcher' dependency. And it's patches will be applied.
+    // The userdev artifact is a special name and will get all sorts of transformations applied to it.
+    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2864'
+
+    // 将服务端 mods 文件夹里的 FTBQuests / FTBLib / MixinBooter jar 放入工程根目录的 libs/ 下
+    compileOnly fileTree(dir: 'libs', include: ['*.jar'])
+
+    // 开发运行时依赖：fg.deobf 把 libs 里的发布 jar（SRG 名）转成当前 MCP 映射，供 runClient 实测 Mixin
+    implementation fg.deobf('blank:FTBLib:5.4.7.2')
+    implementation fg.deobf('blank:FTBQuests:1202.9.0.15')
+    implementation fg.deobf('blank:ItemFilters:1.0.4.2')
+    // MixinBooter 与服务端一致使用 libs/!mixinbooter-11.8.jar（不再走 CleanroomMC maven 的 12.6）
+    // flatDir 无 POM，天然不引入 guava/gson/asm 传递依赖，等价于原 maven 方式的 transitive = false
+    implementation fg.deobf('blank:!mixinbooter:11.8')
+
+    // You may put jars on which you depend on in ./libs or you may define them like so..
+    // compile "some.group:artifact:version:classifier"
+    // compile "some.group:artifact:version"
+
+    // Real examples
+    // compile 'com.mod-buildcraft:buildcraft:6.0.8:dev'  // adds buildcraft to the dev env
+    // compile 'com.googlecode.efficient-java-matrix-library:ejml:0.24' // adds ejml to the dev env
+
+    // The 'provided' configuration is for optional dependencies that exist at compile-time but might not at runtime.
+    // provided 'com.mod-buildcraft:buildcraft:6.0.8:dev'
+
+    // These dependencies get remapped to your current MCP mappings
+    // deobf 'com.mod-buildcraft:buildcraft:6.0.8:dev'
+
+    // For more info...
+    // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
+    // http://www.gradle.org/docs/current/userguide/dependency_management.html
+
+}
+
+// Example for how to get properties into the manifest for reading by the runtime..
+jar {
+    manifest {
+        attributes([
+            "Specification-Title": "ftbqantidupe",
+            "Specification-Vendor": "ServerAdmin",
+            "Specification-Version": "1", // We are version 1 of ourselves
+            "Implementation-Title": project.name,
+            "Implementation-Version": "${version}",
+            "Implementation-Vendor" :"ServerAdmin",
+            "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+            // MixinBooter 要求的清单属性
+            "FMLCorePluginContainsFMLMod": "true",
+            "ForceLoadAsMod": "true"
+        ])
+    }
+}
+
+// Example configuration to allow publishing using the maven-publish task
+// This is the preferred method to reobfuscate your jar file
+jar.finalizedBy('reobfJar') 
+// However if you are in a multi-project build, dev time needs unobfed jar files, so you can delay the obfuscation until publishing by doing
+//publish.dependsOn('reobfJar')
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifact jar
+        }
+    }
+    repositories {
+        maven {
+            url "file:///${project.projectDir}/mcmodsrepo"
+        }
+    }
+}
+
+// FML does not support loading exploded directories as mods.
+// Eclipse works fine because it merges classes and resources when debugging
+// IntelliJ used to work because FG2 forced the files to be jared during debugging.
+// Since FG3+ doesn't do that, we need to merge the sourcesets from gradle's side.
+sourceSets.each {
+    def dir = layout.buildDirectory.file("sourcesSets/$it.name").get().asFile
+    it.output.resourcesDir = dir
+    it.java.outputDir = dir
+}

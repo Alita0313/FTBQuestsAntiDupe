@@ -1,0 +1,11 @@
+[
+  {
+    "modid": "ftbqantidupe",
+    "name": "FTB Quests PlayerPersisted Anti-Dupe",
+    "description": "Locks claimed FTB Quests rewards to playerdata PlayerPersisted NBT to prevent team switching exploits.",
+    "version": "1.2.4",
+    "mcversion": "1.12.2",
+    "authorList": ["Alita"],
+    "dependencies": ["mixinbooter", "ftbquests"]
+  }
+]

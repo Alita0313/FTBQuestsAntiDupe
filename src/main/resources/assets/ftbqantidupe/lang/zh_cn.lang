@@ -1,0 +1,11 @@
+ftbqantidupe.message.already_claimed=此任务奖励已绑定当前账号，无法重复领取！
+
+# /ftbqclear 管理员调试指令反馈
+ftbqantidupe.command.ftbqclear.usage=/ftbqclear <玩家名> [lockKey或16进制ID]
+ftbqantidupe.command.no_records=玩家 %s 目前没有任何永久领奖记录。
+ftbqantidupe.command.cleared_all=已清空玩家 %s 的全部 %d 条永久领奖记录！
+ftbqantidupe.command.key_not_found=未找到锁定键值: %s（可使用 Tab 键自动补全查看该玩家已锁定的键列表）
+ftbqantidupe.command.cleared_key=已解除玩家 %s 的任务领奖锁定:
+
+# 奖励图标悬停提示（客户端渲染）
+ftbqantidupe.tooltip.already_claimed_line1=✖ 你之前已经领取过该奖励了！

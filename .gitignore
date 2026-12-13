@@ -1,0 +1,33 @@
+# eclipse
+bin
+*.launch
+.settings
+.metadata
+.classpath
+.project
+
+# idea
+out
+*.ipr
+*.iws
+*.iml
+.idea
+
+# gradle
+build
+.gradle
+
+# other
+eclipse
+run
+*.log
+hs_err_pid*
+
+# 本地 maven 发布目录（publishing 任务产物）
+mcmodsrepo
+
+# Files from Forge MDK
+forge*changelog.txt
+
+# 注意：libs/ 不忽略——编译依赖的本地 jar（FTBQuests/FTBLib/MixinBooter 等）
+# 需要随仓库提交，保证任何环境 clone 后都能直接构建
